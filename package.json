@@ -111,12 +111,16 @@
     "check": "npm run format:check && npm run lint && npm run typecheck && npm run build && npm test && npm run smoke && npm run publint",
     "prepublishOnly": "npm run check",
     "demo": "npm run build && node dist/cli.js dev examples/inspect-demo.mjs",
-    "inspect": "node dist/cli.js inspect"
+    "inspect": "node dist/cli.js inspect",
+    "changeset": "changeset",
+    "version-packages": "changeset version",
+    "release": "changeset publish"
   },
   "engines": {
     "node": ">=24"
   },
   "devDependencies": {
+    "@changesets/cli": "^3.0.3",
     "@eslint/js": "^10.0.1",
     "@types/node": "^26.6.3",
     "@vitest/coverage-v8": "^5.0.1",

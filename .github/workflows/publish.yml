@@ -1,7 +1,10 @@
 # Publish @llazyemail/template-runtime-display to GitHub Packages.
 #
-# Runs when a GitHub Release is published, and when someone starts the
-# workflow by hand. A manual run publishes unless "Pack only" is checked.
+# Runs when a GitHub Release is published, when Version packages dispatches
+# this workflow for a new tag, and when someone starts the workflow by hand.
+# A manual run publishes unless "Pack only" is checked.
+# Releases created with GITHUB_TOKEN do not fire release: published, so
+# changesets.yml dispatches this workflow for the tag.
 # GITHUB_TOKEN is provided by Actions. The package scope must stay @llazyemail.
 
 name: Publish to GitHub Packages
