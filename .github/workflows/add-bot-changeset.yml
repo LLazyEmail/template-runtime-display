@@ -9,8 +9,8 @@ on:
   pull_request:
     types: [opened, synchronize, reopened, ready_for_review]
     paths:
-      - "package.json"
-      - "package-lock.json"
+      - 'package.json'
+      - 'package-lock.json'
 
 permissions:
   contents: write
@@ -51,7 +51,7 @@ jobs:
           BASE_REF: origin/${{ github.base_ref }}
           TITLE: ${{ github.event.pull_request.title }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
-          COMMIT: "1"
+          COMMIT: '1'
         run: bash scripts/add-bot-changeset.sh
 
       - name: Push
