@@ -30,7 +30,11 @@ npm run generate       # build, render a letter, print explain(), write generate
 npm run publint        # export and types check; requires dist/
 npm run smoke          # load the ESM, CJS, and IIFE builds; requires dist/
 npm run check          # format, lint, typecheck, build, test, smoke, publint
+npm run changeset      # write a .changeset fragment (or use the Add changeset workflow)
+npm run version-packages  # consume fragments; usually via changesets.yml on main
 ```
+
+Renovate and Dependabot PRs that change `package.json` or `package-lock.json` get a patch changeset from `add-bot-changeset.yml`. Do not add one by hand unless the workflow skipped the PR (`packageManager` bumps and GitHub Actions-only updates are skipped on purpose).
 
 ## Hard rules for AI agents
 
@@ -92,8 +96,13 @@ test/polish.test.ts     inspector sections, trace JSON, --json, /trace.json, wit
 test/cli.test.ts        CLI, child process and dev server spec (fixtures in test/fixtures)
 test/write.test.ts      writes a rendered letter through markup-generator and reads it back
 scripts/generate.mjs   prints explain() and writes generated/letter.html
+scripts/add-bot-changeset.sh   patch fragment for Renovate / Dependabot PRs
+.changeset/            changeset fragments and config
 .github/workflows/ci.yml
-.github/workflows/publish.yml   GitHub Packages on release, or a manual run
+.github/workflows/add-changeset.yml       manual fragment PR
+.github/workflows/add-bot-changeset.yml   patch fragment on bot dependency PRs
+.github/workflows/changesets.yml          Version packages PR, then tag + Release
+.github/workflows/publish.yml             GitHub Packages on release, dispatch, or a manual run
 llms.txt               short index for agents
 llms-full.txt          runtime contract and fragment props
 tsup.config.ts         ESM + CJS + IIFE, dts, sourcemaps
@@ -177,5 +186,5 @@ Use it to render a whole HTML email, to run a batch of templates that share one 
 - Node: `engines.node` is `>=24`. CI runs on Node 24 and newer (currently 24 and 26).
 - Do not lower coverage thresholds or `noUncheckedIndexedAccess`.
 - Docs: extend or annotate outdated guidance; do not delete existing docs content.
-- Release: GitHub Release (or manual `publish.yml`) publishes to GitHub Packages under `@llazyemail`.
-- Workflows that run `npm ci` (CI, ESLint, Generate, Publish) configure `https://npm.pkg.github.com` for the `@llazyemail` scope and pass `NODE_AUTH_TOKEN: secrets.GITHUB_TOKEN` with `packages: read`. Keep that in any new workflow that installs dependencies.
+- Release: add a changeset (`npm run changeset` or the Add changeset workflow). Push to `main` opens a Version packages PR. Merging that PR tags `@llazyemail/template-runtime-display@<version>`, creates the GitHub Release, and dispatches `publish.yml` to GitHub Packages under `@llazyemail`.
+- Workflows that run `npm ci` (CI, ESLint, Generate, Publish, Version packages) configure `https://npm.pkg.github.com` for the `@llazyemail` scope and pass `NODE_AUTH_TOKEN: secrets.GITHUB_TOKEN` with `packages: read`. Keep that in any new workflow that installs dependencies.

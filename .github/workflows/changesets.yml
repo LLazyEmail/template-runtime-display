@@ -1,0 +1,64 @@
+name: Version packages
+
+on:
+  push:
+    branches: [main]
+
+concurrency:
+  group: changesets
+  cancel-in-progress: false
+
+# Publishing itself happens in publish.yml (GitHub Packages). This job only
+# versions, tags, creates the GitHub Release, and dispatches publish.yml for
+# the new tag. Releases created with GITHUB_TOKEN do not fire release: published.
+permissions:
+  contents: write
+  pull-requests: write
+  actions: write
+  packages: read
+
+jobs:
+  version:
+    name: Open version PR or publish
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 26
+          cache: npm
+          registry-url: https://npm.pkg.github.com
+          scope: '@llazyemail'
+
+      - name: Install
+        run: npm ci --no-audit --no-fund
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Create Version PR, or tag + GitHub Release after it merges
+        id: changesets
+        uses: changesets/action@v2.1.2
+        with:
+          version-script: npm run version-packages
+          publish-script: npx changeset git-tag
+          pr-title: Version packages
+          commit-message: Version packages
+          create-github-releases: true
+
+      - name: Publish the new tag to GitHub Packages (publish.yml)
+        if: steps.changesets.outputs.published == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PUBLISHED: ${{ steps.changesets.outputs.published-packages }}
+        run: |
+          version="$(echo "$PUBLISHED" | jq -r '.[] | select(.name == "@llazyemail/template-runtime-display") | .version')"
+          if [ -z "$version" ]; then
+            echo "@llazyemail/template-runtime-display was not tagged in this run; nothing to publish."
+            exit 0
+          fi
+          gh workflow run publish.yml --ref "@llazyemail/template-runtime-display@${version}"
+          echo "Dispatched publish.yml for @llazyemail/template-runtime-display@${version}" >> "$GITHUB_STEP_SUMMARY"
