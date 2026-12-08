@@ -110,7 +110,6 @@ fi
   echo "---"
   echo ""
   printf '%s\n' "$summary"
-  echo ""
 } > "$file"
 
 echo "Wrote $file:"

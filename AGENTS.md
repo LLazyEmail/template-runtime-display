@@ -36,6 +36,8 @@ npm run version-packages  # consume fragments; usually via changesets.yml on mai
 
 Renovate and Dependabot PRs that change `package.json` or `package-lock.json` get a patch changeset from `add-bot-changeset.yml`. Do not add one by hand unless the workflow skipped the PR (`packageManager` bumps and GitHub Actions-only updates are skipped on purpose).
 
+That workflow writes the fragment with a single trailing newline so `format:check` (Prettier) passes, and it fetches the PR base with full history so `git diff origin/main...HEAD` can find a merge base. If a bot dependency PR fails CI on `.changeset/renovate-pr-N.md` formatting or on `fatal: origin/main...HEAD: no merge base`, check these two spots first.
+
 ## Hard rules for AI agents
 
 These two rules are non-negotiable. Fail the task if either is skipped.
