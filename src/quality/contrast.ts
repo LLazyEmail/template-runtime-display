@@ -23,13 +23,15 @@ export function contrastRatio(fg: string, bg: string): number {
 function expandHex(hex: string): string {
   hex = hex.toLowerCase();
   if (hex.length === 4) return `#${hex[1]}${hex[1]}${hex[2]}${hex[2]}${hex[3]}${hex[3]}`;
-  if (hex.length === 5)
-    return `#${hex[1]}${hex[1]}${hex[2]}${hex[2]}${hex[3]}${hex[3]}${hex[4]}${hex[4]}`;
+  // #rgba: expand the three color digits and drop the alpha digit.
+  if (hex.length === 5) return `#${hex[1]}${hex[1]}${hex[2]}${hex[2]}${hex[3]}${hex[3]}`;
   return hex.slice(0, 7);
 }
 
 function hexFromStyle(style: string, prop: string): string | undefined {
-  const re = new RegExp(`${prop}\\s*:\\s*(#[0-9a-f]{3,8})`, 'i');
+  // The property must start a declaration, so `color` does not match inside
+  // `background-color` or `border-color`.
+  const re = new RegExp(`(?:^|[;\\s"'])${prop}\\s*:\\s*(#[0-9a-f]{3,8})`, 'i');
   const m = re.exec(style);
   const hex = m?.[1];
   if (!hex) return undefined;
