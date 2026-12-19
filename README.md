@@ -75,6 +75,8 @@ toText(result.html); // the text/plain alternative
 
 The full guide is [docs/inspector.md](./docs/inspector.md).
 
+Usage examples and edge cases for `explain`, `inspect` and `diffRenders` are in [docs/explain-inspect-diff.md](./docs/explain-inspect-diff.md).
+
 ### From code
 
 ```ts
