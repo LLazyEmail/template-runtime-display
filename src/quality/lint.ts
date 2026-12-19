@@ -112,15 +112,25 @@ function noScriptOrForm(result: RenderResult): Finding[] {
   }));
 }
 
+/**
+ * Match a real attribute, not a longer one that ends with the same name:
+ * `data-width` is not `width`, and `data-href` is not `href`. With `value`,
+ * capture the double-quoted, single-quoted or bare value in groups 1 to 3.
+ */
+function attributePattern(name: string, value = false): RegExp {
+  const tail = value ? `\\s*=\\s*(?:"([^"]*)"|'([^']*)'|([^\\s>]+))` : '\\s*=';
+  return new RegExp(`(?:^|[\\s/])${name}${tail}`, 'i');
+}
+
 function imgNeedsAltAndSize(result: RenderResult): Finding[] {
   const findings: Finding[] = [];
   const re = /<img\b[^>]*>/gi;
   for (const part of result.parts) {
     for (const match of part.html.matchAll(re)) {
       const tag = match[0];
-      const hasAlt = /\balt\s*=/.test(tag);
-      const hasWidth = /\bwidth\s*=/.test(tag);
-      const hasHeight = /\bheight\s*=/.test(tag);
+      const hasAlt = attributePattern('alt').test(tag);
+      const hasWidth = attributePattern('width').test(tag);
+      const hasHeight = attributePattern('height').test(tag);
       if (!hasAlt || !hasWidth || !hasHeight) {
         findings.push({
           rule: 'img-needs-alt-and-size',
@@ -143,7 +153,7 @@ function linkHygiene(result: RenderResult): Finding[] {
   for (const part of result.parts) {
     for (const match of part.html.matchAll(re)) {
       const tag = match[0];
-      const hrefMatch = /\bhref\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/i.exec(tag);
+      const hrefMatch = attributePattern('href', true).exec(tag);
       const href = (hrefMatch?.[1] ?? hrefMatch?.[2] ?? hrefMatch?.[3] ?? '').trim();
       if (href === '' || href === '#' || /^javascript:/i.test(href) || !/^https?:/i.test(href)) {
         findings.push({
