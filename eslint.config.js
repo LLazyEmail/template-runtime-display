@@ -24,7 +24,7 @@ export default tseslint.config(
     },
   },
   {
-    files: ['scripts/**/*.mjs', 'test/fixtures/**/*.mjs'],
+    files: ['scripts/**/*.mjs', 'test/fixtures/**/*.mjs', 'examples/**/*.mjs'],
     languageOptions: {
       globals: {
         URL: 'readonly',
@@ -32,6 +32,7 @@ export default tseslint.config(
         process: 'readonly',
         setInterval: 'readonly',
         setTimeout: 'readonly',
+        Buffer: 'readonly',
       },
     },
   },
