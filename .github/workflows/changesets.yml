@@ -60,5 +60,5 @@ jobs:
             echo "@llazyemail/template-runtime-display was not tagged in this run; nothing to publish."
             exit 0
           fi
-          gh workflow run publish.yml --ref "@llazyemail/template-runtime-display@${version}"
+          gh workflow run publish.yml --ref "v${version}"
           echo "Dispatched publish.yml for @llazyemail/template-runtime-display@${version}" >> "$GITHUB_STEP_SUMMARY"

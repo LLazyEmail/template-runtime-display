@@ -226,6 +226,10 @@ npm run check        # format, lint, typecheck, build, test, smoke, publint
 
 `markup-generator` is installed for local checks. `test/write.test.ts` renders a letter with `renderEmail` and writes it with `writeGeneratedFile`.
 
+## Auto-rebase
+
+[`.github/workflows/auto-rebase-prs.yml`](./.github/workflows/auto-rebase-prs.yml) runs the shared [LLazyEmail/pr-rebase](https://github.com/LLazyEmail/pr-rebase) workflow after each push to `main`, every 6 hours, and on manual dispatch. It merges `main` into behind PRs with failing or pending checks, asks Renovate to rebase its own PRs, and labels conflicts (`has-conflicts`) and red checks (`checks-failing`). A force-pushing rebase happens only when a manual dispatch sets `rebase-conflicts: true`. Add an optional `AUTO_REBASE_TOKEN` repository secret so updated branches re-run CI.
+
 ## License
 
 MIT

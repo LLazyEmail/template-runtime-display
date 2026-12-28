@@ -46,13 +46,22 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
+      # Run the base branch copy of the script, so dependency PRs opened before a
+      # fix to the script (and not yet rebased) still get a valid changeset.
       - name: Write and commit a patch changeset if needed
         env:
           BASE_REF: origin/${{ github.base_ref }}
           TITLE: ${{ github.event.pull_request.title }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
           COMMIT: '1'
-        run: bash scripts/add-bot-changeset.sh
+        run: |
+          tool="$RUNNER_TEMP/bot-changeset"
+          mkdir -p "$tool"
+          git show "${BASE_REF}:scripts/add-bot-changeset.sh" > "$tool/add-bot-changeset.sh"
+          if git cat-file -e "${BASE_REF}:scripts/normalize-bot-changeset.py" 2>/dev/null; then
+            git show "${BASE_REF}:scripts/normalize-bot-changeset.py" > "$tool/normalize-bot-changeset.py"
+          fi
+          bash "$tool/add-bot-changeset.sh"
 
       - name: Push
         run: |
