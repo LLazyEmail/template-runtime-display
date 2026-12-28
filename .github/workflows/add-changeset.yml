@@ -65,11 +65,10 @@ jobs:
           file=".changeset/${id}.md"
           {
             echo "---"
-            echo "\"@llazyemail/template-runtime-display\": ${BUMP}"
+            echo "'@llazyemail/template-runtime-display': ${BUMP}"
             echo "---"
             echo ""
             printf '%s\n' "$SUMMARY"
-            echo ""
           } > "$file"
           echo "file=$file" >> "$GITHUB_OUTPUT"
           echo "id=$id" >> "$GITHUB_OUTPUT"
