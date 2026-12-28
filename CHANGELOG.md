@@ -1,5 +1,11 @@
 # @llazyemail/template-runtime-display
 
+## 1.2.5
+
+### Patch Changes
+
+- 056485e: Wrap the email shell call-to-action in a single-cell table so Outlook keeps the button padding.
+
 ## 1.2.4
 
 ### Patch Changes
