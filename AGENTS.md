@@ -40,11 +40,29 @@ That workflow writes the fragment with a single trailing newline so `format:chec
 
 ## Hard rules for AI agents
 
-These two rules are non-negotiable. Fail the task if either is skipped.
+Rules 1 and 2 are non-negotiable. Fail the task if either is skipped. Rules 3 to 6 prevent the CI failures seen on dependency, release, and feature PRs.
 
 1. **Coverage must stay at 100%.** After any change to an executable file under `src/`, run `npm run test:coverage`. Statements, branches, functions, and lines must all be 100%. Do not lower the thresholds in `vitest.config.ts`. Do not exclude a file that has runtime code. If a branch is hard to reach, export a pure helper and unit-test it, or add a fixture. Hand work back only when the coverage report shows 100% with no ERROR lines.
 
 2. **Prettier must pass.** Before committing or opening a PR, run `npx prettier --write .` (or `npm run format`) and then `npx prettier --check .` (or `npm run format:check`). Zero warnings. Do not hand back a branch that fails `format:check`.
+
+3. **Changeset fragments must be valid and Prettier-clean.** This repo's Prettier uses `singleQuote: true`, which also rewrites Markdown frontmatter. Write the frontmatter with single quotes and a colon, and end the file with exactly one newline:
+
+   ```md
+   ---
+   '@llazyemail/template-runtime-display': patch
+   ---
+
+   Short summary of the change.
+   ```
+
+   Double quotes around the package name fail `format:check`. A comma instead of the colon (`"@llazyemail/template-runtime-display", patch`) is invalid YAML, and `changeset version` then fails on `main` with "Could not parse changeset: invalid YAML in frontmatter". A blank line at the end of the file also fails `format:check`. After writing a fragment, run `npm run format` and then `npm run format:check`.
+
+4. **Bot dependency PRs get their changeset from CI, not by hand.** `add-bot-changeset.yml` runs `scripts/add-bot-changeset.sh` from the base branch. The script writes the frontmatter above, and it repairs an existing `.changeset/renovate-pr-N.md` that an older version wrote with a comma, double quotes, or a trailing blank line. Do not fetch the PR base with `--depth=1`: a shallow base breaks `git diff origin/main...HEAD` with `fatal: origin/main...HEAD: no merge base`. If a Renovate PR is red, read the failing log before assuming the dependency bump is at fault; stale Renovate branches can still carry a fragment written by the old script.
+
+5. **Release tags are `v<version>`.** This is a single-package repo, so `changeset git-tag` creates `v1.2.3`, not `@llazyemail/template-runtime-display@1.2.3`. `changesets.yml` dispatches `publish.yml` with `--ref "v<version>"`. Do not change that ref to the package-name form: the dispatch fails with `HTTP 422: No ref found`, the Version packages run on `main` goes red, and the new version is never published to GitHub Packages.
+
+6. **Pin actions by a SHA that exists, and check every workflow a PR adds.** Copy action SHAs from workflows already on `main` (for example `actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0`). A made-up SHA fails immediately with "unable to find version". Before handing a PR back, confirm every check on it is green with `gh pr checks <number>`, including workflows the PR adds itself.
 
 Node.js **24+**. Run `npm run check` before handing work back. Run `npm run test:coverage` when you add or change an executable `src/` file. `src/index.ts`, `src/runtime/types.ts`, `src/templates/email/types.ts`, `src/templates/document/index.ts`, `src/quality/index.ts`, `src/cli/main.ts`, and `src/cli/worker.ts` are excluded. The first four and `src/quality/index.ts` are barrels or types with no runtime code, so v8 reports 0%. The last two are process entry points that `npm run smoke` runs from the build.
 
@@ -188,5 +206,5 @@ Use it to render a whole HTML email, to run a batch of templates that share one 
 - Node: `engines.node` is `>=24`. CI runs on Node 24 and newer (currently 24 and 26).
 - Do not lower coverage thresholds or `noUncheckedIndexedAccess`.
 - Docs: extend or annotate outdated guidance; do not delete existing docs content.
-- Release: add a changeset (`npm run changeset` or the Add changeset workflow). Push to `main` opens a Version packages PR. Merging that PR tags `@llazyemail/template-runtime-display@<version>`, creates the GitHub Release, and dispatches `publish.yml` to GitHub Packages under `@llazyemail`.
+- Release: add a changeset (`npm run changeset` or the Add changeset workflow). Push to `main` opens a Version packages PR. Merging that PR tags `v<version>` (for example `v1.2.3`; this single-package repo does not use `@llazyemail/template-runtime-display@<version>` tags), creates the GitHub Release, and dispatches `publish.yml` to GitHub Packages under `@llazyemail`.
 - Workflows that run `npm ci` (CI, ESLint, Generate, Publish, Version packages) configure `https://npm.pkg.github.com` for the `@llazyemail` scope and pass `NODE_AUTH_TOKEN: secrets.GITHUB_TOKEN` with `packages: read`. Keep that in any new workflow that installs dependencies.
