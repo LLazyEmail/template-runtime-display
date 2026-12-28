@@ -17,7 +17,13 @@ Shipped: `dark-mode-contrast` (WCAG AA on inline color/background pairs).
 
 Shipped: `renderEmail(..., { check: true })` attaches `result.quality` (findings, size, plain text). Default output stays byte-identical.
 
-Still to do: dark-mode image rules and the remaining lint rules.
+Implemented on `feat/remaining-lint-rules` (draft, not merged):
+
+- `preheader-length`
+- `no-svg-background`
+- `button-needs-table`
+- `style-in-head-only`
+- `dark-mode-images` (info prompt only; does not measure pixels)
 
 `--fail-on` is opt-in (no default level), a deliberate change from the original proposal of defaulting to `error`: a default would turn existing green pipelines red on upgrade.
 
