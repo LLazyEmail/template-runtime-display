@@ -9,9 +9,31 @@ function excerpt(html: string, max = 80): string {
   return flat.length <= max ? flat : `${flat.slice(0, max - 1)}…`;
 }
 
-function attributePattern(name: string, value = false): RegExp {
-  const tail = value ? `\\s*=\\s*(?:"([^"]*)"|'([^']*)'|([^\\s>]+))` : '\\s*=';
+function attributePattern(name: string): RegExp {
+  const tail = `\\s*=\\s*(?:"([^"]*)"|'([^']*)'|([^\\s>]+))`;
   return new RegExp(`(?:^|[\\s/])${name}${tail}`, 'i');
+}
+
+/**
+ * Remove HTML tags the way a single `<[^>]+>` replacement does (from a `<`
+ * through the next `>`, when at least one character sits between them), but by
+ * scanning instead of replacing, so no multi-character pattern is rewritten.
+ */
+function stripTags(html: string): string {
+  let out = '';
+  let i = 0;
+  while (i < html.length) {
+    if (html[i] === '<') {
+      const end = html.indexOf('>', i + 1);
+      if (end > i + 1) {
+        i = end + 1;
+        continue;
+      }
+    }
+    out += html[i];
+    i += 1;
+  }
+  return out;
 }
 
 /** Inbox preview text is the hidden `.preheader` span the shell emits. */
@@ -20,7 +42,9 @@ export function preheaderLength(result: RenderResult): Finding[] {
     /<span\b[^>]*class\s*=\s*["'][^"']*\bpreheader\b[^"']*["'][^>]*>([\s\S]*?)<\/span>/i,
   );
   if (!match) return [];
-  const text = match[1]?.replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim() ?? '';
+  const text = stripTags(match[1] as string)
+    .replace(/\s+/g, ' ')
+    .trim();
   if (text.length >= PREHEADER_MIN && text.length <= PREHEADER_MAX) return [];
   return [
     {
@@ -72,7 +96,7 @@ export function buttonNeedsTable(result: RenderResult): Finding[] {
     const hasTable = /<table\b/i.test(part.html);
     for (const match of part.html.matchAll(re)) {
       const tag = match[0];
-      const style = attributePattern('style', true).exec(tag);
+      const style = attributePattern('style').exec(tag);
       const value = style?.[1] ?? style?.[2] ?? style?.[3] ?? '';
       if (/padding\s*:/i.test(value) && !hasTable) {
         findings.push({
@@ -119,7 +143,7 @@ export function darkModeImages(result: RenderResult): Finding[] {
   for (const part of result.parts) {
     for (const match of part.html.matchAll(re)) {
       const tag = match[0];
-      const src = attributePattern('src', true).exec(tag);
+      const src = attributePattern('src').exec(tag);
       const url = src?.[1] ?? src?.[2] ?? src?.[3] ?? '';
       if (/\.(png|svg)(?:[?#]|$)/i.test(url)) {
         findings.push({
