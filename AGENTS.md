@@ -123,6 +123,7 @@ scripts/add-bot-changeset.sh   patch fragment for Renovate / Dependabot PRs
 .github/workflows/add-bot-changeset.yml   patch fragment on bot dependency PRs
 .github/workflows/changesets.yml          Version packages PR, then tag + Release
 .github/workflows/publish.yml             GitHub Packages on release, dispatch, or a manual run
+.github/workflows/auto-rebase-prs.yml     keep open PRs updated with main (LLazyEmail/pr-rebase)
 llms.txt               short index for agents
 llms-full.txt          runtime contract and fragment props
 tsup.config.ts         ESM + CJS + IIFE, dts, sourcemaps
