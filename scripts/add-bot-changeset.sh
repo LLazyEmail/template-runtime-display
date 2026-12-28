@@ -22,6 +22,24 @@ existing="$(git diff --name-only --diff-filter=A "${BASE_REF}...HEAD" -- .change
 if [ -n "$existing" ]; then
   echo "PR already has a changeset:"
   printf '%s\n' "$existing"
+  # Older bot changesets used a comma instead of a colon, double quotes, or a
+  # trailing blank line. Repair only bot-written files, then commit if asked.
+  repaired="$(printf '%s\n' "$existing" | xargs python3 "$(dirname "$0")/normalize-bot-changeset.py" "$PACKAGE")"
+  if [ -z "$repaired" ]; then
+    exit 0
+  fi
+  echo "Repaired bot changeset(s):"
+  printf '%s\n' "$repaired"
+  if [ "$COMMIT" != "1" ]; then
+    exit 0
+  fi
+  printf '%s\n' "$existing" | xargs git add --
+  if git diff --cached --quiet; then
+    echo "Nothing to commit."
+    exit 0
+  fi
+  git commit -m "chore: repair patch changeset format for dependency update"
+  echo "Committed repaired changeset"
   exit 0
 fi
 
@@ -106,7 +124,7 @@ fi
 
 {
   echo "---"
-  echo "\"${PACKAGE}\", patch"
+  echo "'${PACKAGE}': patch"
   echo "---"
   echo ""
   printf '%s\n' "$summary"
