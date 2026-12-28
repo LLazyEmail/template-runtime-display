@@ -1,5 +1,11 @@
 # @llazyemail/template-runtime-display
 
+## 1.2.4
+
+### Patch Changes
+
+- dd4f068: Fix the release publish dispatch to use the v<version> tag, write valid bot changesets, and repair old Renovate changesets.
+
 ## 1.2.3
 
 ### Patch Changes
