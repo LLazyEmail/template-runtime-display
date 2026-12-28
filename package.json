@@ -108,6 +108,7 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "generate": "npm run build && node scripts/generate.mjs",
+    "corpus": "node --experimental-strip-types scripts/corpus.mjs",
     "check": "npm run format:check && npm run lint && npm run typecheck && npm run build && npm test && npm run smoke && npm run publint",
     "prepublishOnly": "npm run check",
     "demo": "npm run build && node dist/cli.js dev examples/inspect-demo.mjs",
