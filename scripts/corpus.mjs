@@ -1,8 +1,32 @@
+import { existsSync, statSync } from 'node:fs';
 import { mkdir, writeFile } from 'node:fs/promises';
+import { registerHooks } from 'node:module';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
+
+// The corpus imports the TypeScript sources directly. Node's type stripping
+// needs explicit extensions, while the sources use extensionless and directory
+// imports, so resolve those to the matching .ts file or index.ts.
+registerHooks({
+  resolve(specifier, context, nextResolve) {
+    try {
+      return nextResolve(specifier, context);
+    } catch (error) {
+      if (specifier.startsWith('.') && context.parentURL) {
+        for (const suffix of ['.ts', '/index.ts']) {
+          const candidate = new URL(`${specifier}${suffix}`, context.parentURL);
+          const path = fileURLToPath(candidate);
+          if (existsSync(path) && statSync(path).isFile()) {
+            return nextResolve(`${specifier}${suffix}`, context);
+          }
+        }
+      }
+      throw error;
+    }
+  },
+});
 const outDir = join(root, 'corpus', 'out');
 
 const { letters } = await import(pathToFileURL(join(root, 'corpus', 'letters.ts')).href);

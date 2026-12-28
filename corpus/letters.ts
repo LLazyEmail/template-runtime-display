@@ -78,7 +78,8 @@ const postmark = defineTemplate({
   compose: (parts) =>
     xhtmlDocument({
       headHtml: '<head><title>Password reset</title></head>',
-      preheaderHtml: '<span class="preheader">Your password was reset. This link expires in an hour.</span>',
+      preheaderHtml:
+        '<span class="preheader">Your password was reset. This link expires in an hour.</span>',
       mainHtml: parts.body ?? '',
     }),
 });

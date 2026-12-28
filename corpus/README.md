@@ -5,13 +5,13 @@ They are not copies of the other template repos. They stand in for the shapes th
 repos care about, so a change to `renderTemplate`, the email shell, or the quality
 rules can be checked here without jumping into every codebase.
 
-| Letter | Stands in for |
-| --- | --- |
-| `weekly` | marketing letter: promo, list, CTA, unsubscribe |
-| `receipt` | transactional letter: order table |
-| `postmark` | Postmark transactional: `xhtmlDocument`, preheader, table body |
-| `lit` | Lit SSR after the local adapter has turned a `TemplateResult` into a string |
-| `broken` | a part that throws; `collect` must keep the rest |
+| Letter     | Stands in for                                                               |
+| ---------- | --------------------------------------------------------------------------- |
+| `weekly`   | marketing letter: promo, list, CTA, unsubscribe                             |
+| `receipt`  | transactional letter: order table                                           |
+| `postmark` | Postmark transactional: `xhtmlDocument`, preheader, table body              |
+| `lit`      | Lit SSR after the local adapter has turned a `TemplateResult` into a string |
+| `broken`   | a part that throws; `collect` must keep the rest                            |
 
 ```bash
 npm test                 # includes test/corpus.test.ts
