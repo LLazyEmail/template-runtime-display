@@ -1,5 +1,15 @@
 # @llazyemail/template-runtime-display
 
+## 1.3.0
+
+### Minor Changes
+
+- 9fe0a83: Add the remaining email-quality lint rules: preheader length, SVG and background-image, padded buttons without a table, styles that live only in a head block, and a dark-mode image prompt.
+
+### Patch Changes
+
+- 9ab9f8a: Add a release corpus of realistic letters, a test that fails if one of them breaks, and a CI artifact of the rendered HTML.
+
 ## 1.2.5
 
 ### Patch Changes
