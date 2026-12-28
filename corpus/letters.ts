@@ -1,13 +1,27 @@
-import { defineEmailTemplate, renderEmail } from '../src/index';
+import {
+  defineEmailTemplate,
+  defineTemplate,
+  renderEmail,
+  renderTemplate,
+  xhtmlDocument,
+} from '../src/index';
+import { qualityReport } from '../src/quality/report';
 import type { EmailRenderResult } from '../src/templates/email/email';
+import type { RenderResult } from '../src/runtime/types';
+
+export interface CorpusResult extends RenderResult {
+  quality?: EmailRenderResult['quality'];
+}
 
 export interface CorpusLetter {
   id: string;
   /** What this letter stands in for. Not a copy of another repo. */
   standsFor: string;
-  render: () => EmailRenderResult;
+  render: () => CorpusResult;
   expectOk: boolean;
   expectParts: string[];
+  /** Substring the finished HTML must contain. */
+  expectHtml?: string;
 }
 
 const weekly = defineEmailTemplate({
@@ -51,12 +65,54 @@ const broken = defineEmailTemplate({
   ],
 });
 
+/** Postmark shape: xhtmlDocument, preheader, table shell. See postmark-transactional-template-simple. */
+const postmark = defineTemplate({
+  id: 'corpus-postmark',
+  parts: [
+    {
+      id: 'body',
+      render: () =>
+        '<table role="presentation"><tr><td class="content">Your password was reset.</td></tr></table>',
+    },
+  ],
+  compose: (parts) =>
+    xhtmlDocument({
+      headHtml: '<head><title>Password reset</title></head>',
+      preheaderHtml: '<span class="preheader">Your password was reset. This link expires in an hour.</span>',
+      mainHtml: parts.body ?? '',
+    }),
+});
+
+/**
+ * Lit shape: the runtime only accepts strings. A consumer (see _playing_with_lit)
+ * must turn a TemplateResult into a string and strip Lit markers before a part.
+ */
+const lit = defineTemplate({
+  id: 'corpus-lit',
+  parts: [
+    {
+      id: 'body',
+      render: () => '<p>Hello from a Lit adapter. The markers are already gone.</p>',
+    },
+  ],
+  compose: (parts) =>
+    xhtmlDocument({
+      headHtml: '<head><title>Lit letter</title></head>',
+      mainHtml: parts.body ?? '',
+    }),
+});
+
+function withQuality(result: RenderResult): CorpusResult {
+  return { ...result, quality: qualityReport(result) };
+}
+
 export const letters: readonly CorpusLetter[] = [
   {
     id: 'weekly',
     standsFor: 'a marketing letter (hn / default shape: promo, list, CTA, unsubscribe)',
     expectOk: true,
     expectParts: ['head', 'main', 'promo', 'list', 'footer'],
+    expectHtml: '<!DOCTYPE html>',
     render: () =>
       renderEmail(
         weekly,
@@ -78,6 +134,7 @@ export const letters: readonly CorpusLetter[] = [
     standsFor: 'a transactional receipt (nomoretogo shape: order table, no marketing copy)',
     expectOk: true,
     expectParts: ['head', 'main', 'order', 'footer'],
+    expectHtml: '<!DOCTYPE html>',
     render: () =>
       renderEmail(
         receipt,
@@ -93,10 +150,27 @@ export const letters: readonly CorpusLetter[] = [
       ),
   },
   {
+    id: 'postmark',
+    standsFor: 'Postmark transactional (xhtmlDocument, preheader, table body)',
+    expectOk: true,
+    expectParts: ['body'],
+    expectHtml: 'XHTML',
+    render: () => withQuality(renderTemplate(postmark, {})),
+  },
+  {
+    id: 'lit',
+    standsFor: 'Lit SSR after the local adapter has turned the TemplateResult into a string',
+    expectOk: true,
+    expectParts: ['body'],
+    expectHtml: 'Hello from a Lit adapter',
+    render: () => withQuality(renderTemplate(lit, {})),
+  },
+  {
     id: 'broken',
     standsFor: 'a letter with one bad part, so collect mode is proven before release',
     expectOk: false,
     expectParts: ['head', 'main', 'ok', 'bad', 'later', 'footer'],
+    expectHtml: '<!DOCTYPE html>',
     render: () =>
       renderEmail(
         broken,
