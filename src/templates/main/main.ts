@@ -18,7 +18,7 @@ export function main({ heading, bodyText, ctaLabel, ctaUrl, innerHtml }: MainPro
 
   const cta =
     ctaLabel && ctaUrl
-      ? `<a href="${ctaUrl}" style="display:inline-block;padding:12px 20px;background:#111;color:#fff;text-decoration:none;border-radius:4px;">${ctaLabel}</a>`
+      ? `<table role="presentation" cellspacing="0" cellpadding="0" border="0"><tr><td style="background:#111;border-radius:4px;"><a href="${ctaUrl}" style="display:inline-block;padding:12px 20px;background:#111;color:#fff;text-decoration:none;border-radius:4px;">${ctaLabel}</a></td></tr></table>`
       : '';
 
   return `
