@@ -1,5 +1,12 @@
 import type { RenderResult } from '../runtime/types';
 import { darkModeContrast } from './contrast';
+import {
+  buttonNeedsTable,
+  darkModeImages,
+  noSvgBackground,
+  preheaderLength,
+  styleInHeadOnly,
+} from './extraRules';
 
 export type Severity = 'error' | 'warn' | 'info';
 
@@ -31,6 +38,11 @@ const BUILTIN: readonly Rule[] = [
   htmlLangAndTitle,
   unsubscribePresent,
   darkModeContrast,
+  preheaderLength,
+  noSvgBackground,
+  buttonNeedsTable,
+  styleInHeadOnly,
+  darkModeImages,
 ];
 
 /** Run the built-in client-compatibility rules and any extras. */
