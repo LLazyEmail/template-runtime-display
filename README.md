@@ -224,6 +224,8 @@ npm run smoke        # load the ESM, CJS, and script-tag builds
 npm run check        # format, lint, typecheck, build, test, smoke, publint
 ```
 
+`npm test` also runs `test/public-api-contract.test.ts`, which checks the public exports and type declarations across the ESM, CJS and script-tag builds, the platform boundaries of the library, and the files included in the published package. It builds the package first if `dist/` is missing.
+
 `markup-generator` is installed for local checks. `test/write.test.ts` renders a letter with `renderEmail` and writes it with `writeGeneratedFile`.
 
 ## Auto-rebase
