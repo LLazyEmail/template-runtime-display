@@ -1,5 +1,13 @@
 # @llazyemail/template-runtime-display
 
+## 1.3.1
+
+### Patch Changes
+
+- 54f9a2a: Refresh `package-lock.json` so the dev-only transitive `cross-spawn` resolves to 7.1.2 and `minimatch` to 11.0.29, clearing Dependabot alerts #7, #8, #9 and #10.
+- 47f0ab3: chore(deps): update dependency @types/node to v26.6.12 (#86)
+- ad6e4c8: chore(deps): update devdependencies (non-major) (#87)
+
 ## 1.3.0
 
 ### Minor Changes
