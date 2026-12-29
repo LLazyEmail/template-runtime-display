@@ -105,6 +105,7 @@ src/cli/pages.ts                  outcome to page, crash page
 src/cli/server.ts                 startServer: dev server, SSE reload, file watching
 src/cli/commands.ts               inspectCommand and its exit codes
 src/cli/main.ts, worker.ts        process entry points (CLI bin and the render child)
+test/public-api-contract.test.ts  public exports, declarations, and packaging contract
 test/runtime.test.ts    runtime spec
 test/email.test.ts      email preset spec
 test/index.test.ts      fragment spec
@@ -192,6 +193,8 @@ The Light / Dark preview pins `color-scheme` on the root of each previewed docum
 3. Extend `test/index.test.ts`: default render, each omission rule, and the filled-in render.
 4. Add the function to `README.md`, `llms.txt`, and `llms-full.txt`.
 5. Run `npm run check` and `npm run test:coverage`.
+
+When an intentional change adds or removes a public root export or type, update the expected lists in `test/public-api-contract.test.ts`. Removing an export is a breaking change.
 
 A new email region that is not a fragment belongs in `defineEmailTemplate` only when every letter needs it. Caller-specific markup belongs in a custom part or a slot.
 
